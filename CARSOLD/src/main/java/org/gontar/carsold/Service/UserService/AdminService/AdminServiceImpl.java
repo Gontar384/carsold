@@ -3,7 +3,6 @@ package org.gontar.carsold.Service.UserService.AdminService;
 import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageException;
-import com.google.cloud.storage.StorageOptions;
 import org.gontar.carsold.Domain.Entity.Offer.Offer;
 import org.gontar.carsold.Domain.Entity.Report.Report;
 import org.gontar.carsold.Domain.Entity.User.User;
@@ -32,11 +31,13 @@ public class AdminServiceImpl implements AdminService {
     private final OfferRepository offerRepository;
     private final UserRepository userRepository;
     private final ReportRepository reportRepository;
+    private final Storage storage;
 
-    public AdminServiceImpl(OfferRepository offerRepository, UserRepository userRepository, ReportRepository reportRepository) {
+    public AdminServiceImpl(OfferRepository offerRepository, UserRepository userRepository, ReportRepository reportRepository, Storage storage) {
         this.offerRepository = offerRepository;
         this.userRepository = userRepository;
         this.reportRepository = reportRepository;
+        this.storage = storage;
     }
 
     @Transactional
@@ -102,7 +103,6 @@ public class AdminServiceImpl implements AdminService {
     private void deleteOfferInCloudStorage(String username, Long id) {
         try {
             String folderPrefix = username + "/offer" + id + "/";
-            Storage storage = StorageOptions.getDefaultInstance().getService();
             storage.list(bucketName, Storage.BlobListOption.prefix(folderPrefix))
                     .iterateAll()
                     .forEach(Blob::delete);
@@ -114,7 +114,6 @@ public class AdminServiceImpl implements AdminService {
     private void deleteUserInCloudStorage(String username) {
         try {
             String folderPrefix = username + "/";
-            Storage storage = StorageOptions.getDefaultInstance().getService();
             storage.list(bucketName, Storage.BlobListOption.prefix(folderPrefix))
                     .iterateAll()
                     .forEach(Blob::delete);

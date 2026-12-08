@@ -54,12 +54,14 @@ public class OfferManagementServiceImpl implements OfferManagementService {
     private final UserRepository userRepository;
     private final MyUserDetailsService userDetailsService;
     private final SignedUrlService signedUrlService;
+    private final Storage storage;
 
-    public OfferManagementServiceImpl(OfferRepository offerRepository, UserRepository userRepository, MyUserDetailsService userDetailsService, SignedUrlService signedUrlService) {
+    public OfferManagementServiceImpl(OfferRepository offerRepository, UserRepository userRepository, MyUserDetailsService userDetailsService, SignedUrlService signedUrlService, Storage storage) {
         this.offerRepository = offerRepository;
         this.userRepository = userRepository;
         this.userDetailsService = userDetailsService;
         this.signedUrlService = signedUrlService;
+        this.storage = storage;
     }
 
     @Override
@@ -304,7 +306,6 @@ public class OfferManagementServiceImpl implements OfferManagementService {
     private String uploadToStorage(MultipartFile file, String username, Long id, int imageIndex) throws StorageException, IOException {
         String filePath = username + "/offer" + id + "/offer" + id + "image" + imageIndex;
 
-        Storage storage = StorageOptions.getDefaultInstance().getService();
         BlobId blobId = BlobId.of(bucketName, filePath);
         BlobInfo blobInfo = BlobInfo.newBuilder(blobId).build();
 
@@ -393,7 +394,6 @@ public class OfferManagementServiceImpl implements OfferManagementService {
     private void deleteImagesFromStorage(String username, Long id) {
         try {
             String folderPrefix = username + "/offer" + id + "/";
-            Storage storage = StorageOptions.getDefaultInstance().getService();
             storage.list(bucketName, Storage.BlobListOption.prefix(folderPrefix))
                     .iterateAll()
                     .forEach(Blob::delete);

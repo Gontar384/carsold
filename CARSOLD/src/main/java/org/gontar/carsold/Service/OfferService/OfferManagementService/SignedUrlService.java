@@ -3,7 +3,6 @@ package org.gontar.carsold.Service.OfferService.OfferManagementService;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageException;
-import com.google.cloud.storage.StorageOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -17,8 +16,8 @@ public class SignedUrlService {
 
     private final Storage storage;
 
-    public SignedUrlService() {
-        this.storage = StorageOptions.getDefaultInstance().getService();
+    public SignedUrlService(Storage storage) {
+        this.storage = storage;
     }
 
     public String generateSignedUrl(String objectPath) {

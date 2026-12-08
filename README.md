@@ -70,7 +70,11 @@ Demo: **[YouTube](https://www.youtube.com/watch?v=rXg3ulcCdlM)**
 - Google Cloud Project (GCP)
 
 ### 1. Clone the repository
-IntelliJ IDEA recommended for the backend.
+```bash
+git clone https://github.com/Gontar384/carsold.git
+cd carsold/CARSOLD
+```
+All commands below are run from the `CARSOLD` directory. IntelliJ IDEA recommended for the backend.
 
 ### 2. Configure GCP
 
@@ -84,7 +88,7 @@ IntelliJ IDEA recommended for the backend.
 - Create a bucket (non-public, uniform access control)
 - CORS: `origin: ["http://localhost:5173"], method: ["GET", "HEAD", "OPTIONS"]`
 - Create a Service Account with **Storage Object Admin** role
-- Generate `cloud-storage-key.json` and place it in `/resources`
+- Generate `cloud-storage-key.json` and place it in `src/main/resources`
 
 **APIs to enable** (generate restricted API keys for each, set billing quotas):
 - Cloud Vision API
@@ -99,7 +103,7 @@ head -c 32 /dev/urandom | base64
 
 ### 4. Configure environment
 
-Backend - copy `.env.example` to `.env` and fill in the values.
+Backend - copy `.env.example` to `.env` and fill in the values. The database values already match the local Docker database.
 
 Frontend - copy `frontend/.env.example` to `frontend/.env` and fill in the values.
 
@@ -110,13 +114,15 @@ Frontend - copy `frontend/.env.example` to `frontend/.env` and fill in the value
 docker compose up -d
 
 # Backend
-mvn clean install
+./mvnw spring-boot:run
 
-# Frontend
+# Frontend (in a second terminal)
 cd frontend
 npm install
 npm run dev
 ```
+
+The backend reads `.env` on startup, so no extra IDE configuration is needed.
 
 ---
 

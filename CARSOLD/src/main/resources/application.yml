@@ -1,5 +1,8 @@
-# Database Connection Configuration
 spring:
+  config:
+    import: optional:file:.env[.properties]
+
+# Database Connection Configuration
   datasource:
     url: ${DATASOURCE_URL}
     username: ${DATASOURCE_USER}
@@ -37,6 +40,8 @@ spring:
   cloud:
     gcp:
       project-id: ${GOOGLE_CLOUD_PROJECT}
+      credentials:
+        location: file:${GOOGLE_APPLICATION_CREDENTIALS}
 
 # Data Transfer Limits (With Reserve)
   servlet:

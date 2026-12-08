@@ -24,11 +24,15 @@ public class ProfilePicServiceImpl implements ProfilePicService {
     private final UserRepository repository;
     private final MyUserDetailsService userDetailsService;
     private final SignedUrlService signedUrlService;
+    private final Storage storage;
+    private final ImageAnnotatorClient vision;
 
-    public ProfilePicServiceImpl(UserRepository repository, MyUserDetailsService userDetailsService, SignedUrlService signedUrlService) {
+    public ProfilePicServiceImpl(UserRepository repository, MyUserDetailsService userDetailsService, SignedUrlService signedUrlService, Storage storage, ImageAnnotatorClient vision) {
         this.repository = repository;
         this.userDetailsService = userDetailsService;
         this.signedUrlService = signedUrlService;
+        this.storage = storage;
+        this.vision = vision;
     }
 
     @Override
@@ -87,7 +91,7 @@ public class ProfilePicServiceImpl implements ProfilePicService {
     }
 
     private boolean isImageSensitive(MultipartFile file) {
-        try (ImageAnnotatorClient vision = ImageAnnotatorClient.create()) {
+        try {
             ByteString imgBytes = ByteString.copyFrom(file.getBytes());
             Image img = Image.newBuilder().setContent(imgBytes).build();
 
@@ -114,7 +118,6 @@ public class ProfilePicServiceImpl implements ProfilePicService {
 
     private String uploadToStorage(MultipartFile file, String username) throws StorageException, IOException {
         String filePath = username + "/profilePic/profilePic";
-        Storage storage = StorageOptions.getDefaultInstance().getService();
         BlobId blobId = BlobId.of(bucketName, filePath);
         BlobInfo blobInfo = BlobInfo.newBuilder(blobId).build();
         storage.create(blobInfo, file.getBytes());
@@ -127,7 +130,6 @@ public class ProfilePicServiceImpl implements ProfilePicService {
         User user = userDetailsService.loadUser();
         try {
             String fileName = user.getUsername() + "/profilePic/profilePic";
-            Storage storage = StorageOptions.getDefaultInstance().getService();
             BlobId blobId = BlobId.of(bucketName, fileName);
             storage.delete(blobId);
 

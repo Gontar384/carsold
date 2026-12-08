@@ -58,10 +58,11 @@ public class UserManagementServiceImpl implements UserManagementService {
     private final JwtService jwtService;
     private final EmailService emailService;
     private final AuthenticationService authenticationService;
+    private final Storage storage;
     private final List<String> forbiddenWords;
 
     public UserManagementServiceImpl(UserRepository userRepository, OfferRepository offerRepository, MyUserDetailsService userDetailsService, BCryptPasswordEncoder encoder,
-                                     JwtService jwtService, EmailService emailService, AuthenticationService authenticationService) throws IOException {
+                                     JwtService jwtService, EmailService emailService, AuthenticationService authenticationService, Storage storage) throws IOException {
         this.userRepository = userRepository;
         this.offerRepository = offerRepository;
         this.userDetailsService = userDetailsService;
@@ -69,6 +70,7 @@ public class UserManagementServiceImpl implements UserManagementService {
         this.jwtService = jwtService;
         this.emailService = emailService;
         this.authenticationService = authenticationService;
+        this.storage = storage;
         ObjectMapper mapper = new ObjectMapper();
         ForbiddenWords words;
         try (InputStream is = new ClassPathResource("forbidden-words.json").getInputStream()) {
@@ -283,7 +285,6 @@ public class UserManagementServiceImpl implements UserManagementService {
     private void deleteUserInCloudStorage(String username) {
         try {
             String folderPrefix = username + "/";
-            Storage storage = StorageOptions.getDefaultInstance().getService();
             storage.list(bucketName, Storage.BlobListOption.prefix(folderPrefix))
                     .iterateAll()
                     .forEach(Blob::delete);

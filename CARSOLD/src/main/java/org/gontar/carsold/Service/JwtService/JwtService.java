@@ -27,11 +27,13 @@ public class JwtService {
     @Value("${ENVIRONMENT}")
     private String environment;
 
+    @Value("${JWT_SECRET_KEY:}")
+    private String jwtSecretKey;
+
     private SecretKey secretKey;
 
     @PostConstruct
     public void init() {
-        String jwtSecretKey = System.getenv("JWT_SECRET_KEY");
         if (jwtSecretKey == null || jwtSecretKey.isEmpty()) {
             throw new IllegalStateException("JWT_SECRET_KEY environment variable is not set");
         }

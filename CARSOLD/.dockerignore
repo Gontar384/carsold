@@ -1,0 +1,10 @@
+.env
+.env.*
+.mvn
+mvnw
+mvnw.cmd
+target
+frontend
+screenshots
+src/main/resources/cloud-storage-key.json
+docker-compose*.yml

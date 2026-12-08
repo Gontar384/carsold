@@ -218,7 +218,7 @@ const ImageDetails: React.FC<ImageDetailsProps> = ({photos, fullScreen, setFullS
         let loaded = 0;
         const images: HTMLImageElement[] = [];
 
-        photos.forEach((src, _) => {
+        photos.forEach((src) => {
             const img = new Image();
             images.push(img);
             img.src = src;

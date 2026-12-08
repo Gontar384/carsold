@@ -26,16 +26,16 @@ const Consumer = () => {
 };
 
 describe("LanguageProvider", () => {
-    it("should have default language as POL and correct translations", () => {
+    it("should have default language as ENG and correct translations", () => {
         render(
             <LanguageProvider>
                 <Consumer />
             </LanguageProvider>
         );
 
-        expect(screen.getByTestId("lang").textContent).toBe("POL");
-        expect(screen.getByTestId("t").textContent).toBe("Konto"); // mobileButton4 in POL
-        expect(screen.getByTestId("translate").textContent).toBe("Benzyna"); // fuel.Petrol in POL
+        expect(screen.getByTestId("lang").textContent).toBe("ENG");
+        expect(screen.getByTestId("t").textContent).toBe("Account"); // mobileButton4 in ENG
+        expect(screen.getByTestId("translate").textContent).toBe("Petrol"); // fuel.Benzyna in ENG
     });
 
     it("should change language and update translations accordingly", () => {
@@ -45,15 +45,15 @@ describe("LanguageProvider", () => {
             </LanguageProvider>
         );
 
-        expect(screen.getByTestId("lang").textContent).toBe("POL");
-        expect(screen.getByTestId("t").textContent).toBe("Konto");
-        expect(screen.getByTestId("translate").textContent).toBe("Benzyna");
-
-        fireEvent.click(screen.getByText("Toggle Language"));
-
         expect(screen.getByTestId("lang").textContent).toBe("ENG");
         expect(screen.getByTestId("t").textContent).toBe("Account");
         expect(screen.getByTestId("translate").textContent).toBe("Petrol");
+
+        fireEvent.click(screen.getByText("Toggle Language"));
+
+        expect(screen.getByTestId("lang").textContent).toBe("POL");
+        expect(screen.getByTestId("t").textContent).toBe("Konto");
+        expect(screen.getByTestId("translate").textContent).toBe("Benzyna");
     });
 
     it("should initialize language from localStorage", () => {

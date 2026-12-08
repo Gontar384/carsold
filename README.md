@@ -57,16 +57,16 @@ Demo: **[YouTube](https://www.youtube.com/watch?v=rXg3ulcCdlM)**
 | Content moderation | Cloud Vision API, Cloud Natural Language API |
 | Location | Places API, Maps JavaScript API |
 | Notifications | SMTP |
-| Infrastructure | Docker |
+| Infrastructure | Docker, GitHub Actions, VPS |
 
 ---
 
 ## ⚙️ Local Setup
 
 ### Prerequisites
-- Java 22+
-- Node.js 20+
-- PostgreSQL
+- Java 21+
+- Node.js 22+
+- Docker
 - Google Cloud Project (GCP)
 
 ### 1. Clone the repository
@@ -99,43 +99,16 @@ head -c 32 /dev/urandom | base64
 
 ### 4. Configure environment
 
-Backend - create `.env` in root:
-```env
-ENVIRONMENT=deployment
+Backend - copy `.env.example` to `.env` and fill in the values.
 
-DATASOURCE_URL=
-DATASOURCE_USER=
-DATASOURCE_PASSWORD=
-
-FRONTEND_URL=http://localhost:5173
-
-SESSION_TIME=168
-JWT_SECRET_KEY=
-
-EMAIL=
-EMAIL_PASSWORD=
-
-GOOGLE_ID=
-GOOGLE_SECRET=
-
-GOOGLE_APPLICATION_CREDENTIALS=
-GOOGLE_CLOUD_PROJECT=
-GOOGLE_CLOUD_BUCKET_NAME=
-
-CLOUD_NATURAL_LANGUAGE_API_KEY=
-PLACES_API_KEY=
-```
-
-Frontend - create `.env` in `/frontend`:
-```env
-VITE_BACKEND_URL=http://localhost:8080
-VITE_MAPS_APIKEY=
-VITE_CONTACT_EMAIL=carsold.contact@gmail.com
-```
+Frontend - copy `frontend/.env.example` to `frontend/.env` and fill in the values.
 
 ### 5. Run
 
 ```bash
+# Database
+docker compose up -d
+
 # Backend
 mvn clean install
 

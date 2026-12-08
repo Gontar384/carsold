@@ -1,0 +1,123 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy to VPS
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set image names
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "BACKEND_IMAGE=$prefix-backend:${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "FRONTEND_IMAGE=$prefix-frontend:${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./CARSOLD
+          push: true
+          tags: ${{ env.BACKEND_IMAGE }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./CARSOLD/frontend
+          push: true
+          tags: ${{ env.FRONTEND_IMAGE }}
+          build-args: |
+            VITE_BACKEND_URL=https://api.carsold.pl
+            VITE_MAPS_APIKEY=${{ secrets.MAPS_API_KEY }}
+            VITE_CONTACT_EMAIL=carsold.contact@gmail.com
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Prepare deployment files
+        env:
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          EMAIL: ${{ secrets.EMAIL }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          GOOGLE_ID: ${{ secrets.GOOGLE_ID }}
+          GOOGLE_SECRET: ${{ secrets.GOOGLE_SECRET }}
+          GOOGLE_CLOUD_PROJECT: ${{ secrets.GOOGLE_CLOUD_PROJECT }}
+          GOOGLE_CLOUD_BUCKET_NAME: ${{ secrets.GOOGLE_CLOUD_BUCKET_NAME }}
+          CLOUD_NATURAL_LANGUAGE_API_KEY: ${{ secrets.CLOUD_NATURAL_LANGUAGE_API_KEY }}
+          PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          GCP_KEY_JSON: ${{ secrets.GCP_KEY_JSON }}
+        run: |
+          umask 077
+          mkdir deploy
+          cp CARSOLD/docker-compose.prod.yml deploy/docker-compose.yml
+          printf '%s' "$GCP_KEY_JSON" > deploy/gcp-key.json
+          cat > deploy/.env <<ENV
+          BACKEND_IMAGE=$BACKEND_IMAGE
+          FRONTEND_IMAGE=$FRONTEND_IMAGE
+          POSTGRES_USER=$POSTGRES_USER
+          POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+          ENVIRONMENT=production
+          DEPLOYMENT=true
+          DATASOURCE_URL=jdbc:postgresql://postgres:5432/carsold
+          DATASOURCE_USER=$POSTGRES_USER
+          DATASOURCE_PASSWORD=$POSTGRES_PASSWORD
+          FRONTEND_URL=https://carsold.pl
+          SESSION_TIME=168
+          JWT_SECRET_KEY=$JWT_SECRET_KEY
+          EMAIL=$EMAIL
+          EMAIL_PASSWORD=$EMAIL_PASSWORD
+          GOOGLE_ID=$GOOGLE_ID
+          GOOGLE_SECRET=$GOOGLE_SECRET
+          GOOGLE_CLOUD_PROJECT=$GOOGLE_CLOUD_PROJECT
+          GOOGLE_CLOUD_BUCKET_NAME=$GOOGLE_CLOUD_BUCKET_NAME
+          CLOUD_NATURAL_LANGUAGE_API_KEY=$CLOUD_NATURAL_LANGUAGE_API_KEY
+          PLACES_API_KEY=$PLACES_API_KEY
+          ENV
+
+      - name: Set up SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          VPS: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ssh "$VPS" "mkdir -p ~/carsold"
+          scp deploy/docker-compose.yml deploy/.env deploy/gcp-key.json "$VPS:~/carsold/"
+          echo "$GHCR_TOKEN" | ssh "$VPS" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          ssh "$VPS" "cd ~/carsold && chmod 600 .env gcp-key.json && docker compose pull && docker compose up -d --remove-orphans; status=\$?; docker logout ghcr.io; docker image prune -af; exit \$status"

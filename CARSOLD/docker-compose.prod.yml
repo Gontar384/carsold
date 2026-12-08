@@ -1,0 +1,68 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: carsold-postgres
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: carsold
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d carsold"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ${BACKEND_IMAGE}
+    container_name: carsold-backend
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 768m
+    env_file:
+      - .env
+    environment:
+      VIRTUAL_HOST: api.carsold.pl
+      VIRTUAL_PORT: 8080
+      LETSENCRYPT_HOST: api.carsold.pl
+      GOOGLE_APPLICATION_CREDENTIALS: /app/gcp-key.json
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SPRING_JPA_SHOW_SQL: "false"
+    volumes:
+      - ./gcp-key.json:/app/gcp-key.json:ro
+    networks:
+      - internal
+      - proxy
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: ${FRONTEND_IMAGE}
+    container_name: carsold-frontend
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      VIRTUAL_HOST: carsold.pl,www.carsold.pl
+      LETSENCRYPT_HOST: carsold.pl,www.carsold.pl
+    networks:
+      - proxy
+
+volumes:
+  postgres_data:
+
+networks:
+  internal:
+  proxy:
+    external: true

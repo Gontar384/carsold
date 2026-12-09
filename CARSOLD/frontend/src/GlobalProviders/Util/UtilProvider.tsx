@@ -22,7 +22,7 @@ export const UtilProvider: React.FC<{ children: React.ReactNode }> = ({children}
             const newMode = !prev;
             if (newMode) {
                 document.body.style.transition = 'background-color 0.5s ease-in-out';
-                document.body.style.backgroundColor = '#191a18';
+                document.body.style.backgroundColor = '#2b2d28';
                 localStorage.setItem('theme', 'dark');
             } else {
                 document.body.style.transition = 'background-color 0.5s ease-in-out';
@@ -40,7 +40,7 @@ export const UtilProvider: React.FC<{ children: React.ReactNode }> = ({children}
                 const newMode: string | null = event.newValue;
                 if (newMode === 'dark') {
                     setDarkMode(true);
-                    document.body.style.backgroundColor = '#191a18';
+                    document.body.style.backgroundColor = '#2b2d28';
                 } else {
                     setDarkMode(false);
                     document.body.style.backgroundColor = 'white';
@@ -48,7 +48,7 @@ export const UtilProvider: React.FC<{ children: React.ReactNode }> = ({children}
             }
         }
         if (darkMode) {
-            document.body.style.backgroundColor = '#191a18';
+            document.body.style.backgroundColor = '#2b2d28';
         } else {
             document.body.style.backgroundColor = 'white';
         }

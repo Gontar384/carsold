@@ -120,4 +120,4 @@ jobs:
           ssh "$VPS" "mkdir -p ~/carsold"
           scp deploy/docker-compose.yml deploy/.env deploy/gcp-key.json "$VPS:~/carsold/"
           echo "$GHCR_TOKEN" | ssh "$VPS" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
-          ssh "$VPS" "cd ~/carsold && chmod 600 .env gcp-key.json && docker compose pull && docker compose up -d --remove-orphans; status=\$?; docker logout ghcr.io; docker image prune -af --filter until=24h; exit \$status"
+          ssh "$VPS" "cd ~/carsold && chmod 600 .env gcp-key.json && docker compose pull && docker compose up -d --remove-orphans; status=\$?; docker logout ghcr.io; docker images --format '{{.Repository}}:{{.Tag}}' | grep -E '^${BACKEND_IMAGE%-backend:*}-(backend|frontend):' | grep -vxF -e $BACKEND_IMAGE -e $FRONTEND_IMAGE | xargs -r docker rmi; docker image prune -f; exit \$status"

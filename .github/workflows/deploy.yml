@@ -55,6 +55,8 @@ jobs:
             VITE_BACKEND_URL=https://api.carsold.pl
             VITE_MAPS_APIKEY=${{ secrets.MAPS_API_KEY }}
             VITE_CONTACT_EMAIL=carsold.contact@gmail.com
+            VITE_UMAMI_SRC=https://analytics.devgon.pl/script.js
+            VITE_UMAMI_WEBSITE_ID=${{ secrets.UMAMI_WEBSITE_ID }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 

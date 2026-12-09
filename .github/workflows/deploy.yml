@@ -1,9 +1,6 @@
 name: Deploy
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:
@@ -13,6 +10,7 @@ concurrency:
 jobs:
   deploy:
     name: Build and deploy to VPS
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -104,13 +102,13 @@ jobs:
 
       - name: Set up SSH
         env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
 
       - name: Deploy
         env:
@@ -120,4 +118,4 @@ jobs:
           ssh "$VPS" "mkdir -p ~/carsold"
           scp deploy/docker-compose.yml deploy/.env deploy/gcp-key.json "$VPS:~/carsold/"
           echo "$GHCR_TOKEN" | ssh "$VPS" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
-          ssh "$VPS" "cd ~/carsold && chmod 600 .env gcp-key.json && docker compose pull && docker compose up -d --remove-orphans; status=\$?; docker logout ghcr.io; docker image prune -af; exit \$status"
+          ssh "$VPS" "cd ~/carsold && chmod 600 .env gcp-key.json && docker compose pull && docker compose up -d --remove-orphans; status=\$?; docker logout ghcr.io; docker image prune -af --filter until=24h; exit \$status"

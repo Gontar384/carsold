@@ -30,16 +30,16 @@ echo "=== Hardening SSH ==="
 apt update
 apt install -y fail2ban unattended-upgrades python3-systemd ca-certificates curl gnupg
 
-cat > /etc/ssh/sshd_config.d/00-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-hardening.conf <<'SSHD'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitEmptyPasswords no
 PermitRootLogin prohibit-password
-EOF
+SSHD
 sshd -t
 systemctl restart ssh
 
-cat > /etc/fail2ban/jail.local <<'EOF'
+cat > /etc/fail2ban/jail.local <<'JAIL'
 [DEFAULT]
 backend = systemd
 
@@ -48,14 +48,14 @@ enabled = true
 maxretry = 5
 bantime = 1h
 findtime = 10m
-EOF
+JAIL
 systemctl enable fail2ban
 systemctl restart fail2ban
 
-cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<'UPGRADES'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
-EOF
+UPGRADES
 
 echo "=== Swap ==="
 if [ ! -f /swapfile ]; then
@@ -77,12 +77,13 @@ usermod -aG docker $DEPLOY_USER
 
 echo "=== Reverse proxy ==="
 docker network inspect proxy &>/dev/null || docker network create proxy
-mkdir -p $PROXY_DIR
+mkdir -p $PROXY_DIR/data/conf.d
 
-echo "client_max_body_size 1000m;" > $PROXY_DIR/client_max_body_size.conf
+echo "client_max_body_size 1000m;" > $PROXY_DIR/data/conf.d/client_max_body_size.conf
 echo "ACME_EMAIL=$ACME_EMAIL" > $PROXY_DIR/.env
+curl -fsSL https://raw.githubusercontent.com/nginx-proxy/nginx-proxy/1.11.8/nginx.tmpl -o $PROXY_DIR/nginx.tmpl
 
-cat > $PROXY_DIR/docker-compose.yml <<'EOF'
+cat > $PROXY_DIR/docker-compose.yml <<'COMPOSE'
 x-logging: &logging
   driver: json-file
   options:
@@ -90,8 +91,8 @@ x-logging: &logging
     max-file: "3"
 
 services:
-  nginx-proxy:
-    image: nginxproxy/nginx-proxy:latest
+  nginx:
+    image: nginx:alpine
     container_name: nginx-proxy
     restart: unless-stopped
     logging: *logging
@@ -99,11 +100,28 @@ services:
       - "80:80"
       - "443:443"
     volumes:
+      - ./data/conf.d:/etc/nginx/conf.d
       - ./data/vhost.d:/etc/nginx/vhost.d
       - ./data/html:/usr/share/nginx/html
-      - ./data/certs:/etc/nginx/certs
+      - ./data/certs:/etc/nginx/certs:ro
+    networks:
+      - proxy
+
+  docker-gen:
+    image: nginxproxy/docker-gen:0.18.0
+    container_name: docker-gen
+    restart: unless-stopped
+    logging: *logging
+    command: -notify-sighup nginx-proxy -watch -wait 5s:30s /etc/docker-gen/templates/nginx.tmpl /etc/nginx/conf.d/default.conf
+    environment:
+      TRUST_DOWNSTREAM_PROXY: "false"
+    volumes:
+      - ./data/conf.d:/etc/nginx/conf.d
+      - ./data/vhost.d:/etc/nginx/vhost.d
+      - ./data/html:/usr/share/nginx/html
+      - ./data/certs:/etc/nginx/certs:ro
+      - ./nginx.tmpl:/etc/docker-gen/templates/nginx.tmpl:ro
       - /var/run/docker.sock:/tmp/docker.sock:ro
-      - ./client_max_body_size.conf:/etc/nginx/conf.d/client_max_body_size.conf:ro
     networks:
       - proxy
 
@@ -115,21 +133,24 @@ services:
     environment:
       DEFAULT_EMAIL: ${ACME_EMAIL}
       NGINX_PROXY_CONTAINER: nginx-proxy
+      NGINX_DOCKER_GEN_CONTAINER: docker-gen
     volumes:
+      - ./data/conf.d:/etc/nginx/conf.d
       - ./data/vhost.d:/etc/nginx/vhost.d
       - ./data/html:/usr/share/nginx/html
       - ./data/certs:/etc/nginx/certs
       - ./data/acme:/etc/acme.sh
       - /var/run/docker.sock:/var/run/docker.sock:ro
     depends_on:
-      - nginx-proxy
+      - nginx
+      - docker-gen
     networks:
       - proxy
 
 networks:
   proxy:
     external: true
-EOF
+COMPOSE
 
 chown -R $DEPLOY_USER:$DEPLOY_USER $PROXY_DIR
 docker compose -f $PROXY_DIR/docker-compose.yml up -d

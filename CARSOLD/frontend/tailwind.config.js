@@ -199,6 +199,14 @@ export default {
                     '0%': {opacity: "0", transform: "translateY(16px)"},
                     '100%': {opacity: "1", transform: "translateY(0)"},
                 },
+                toastIn: {
+                    '0%': {opacity: "0", transform: "translateY(24px) scale(0.96)"},
+                    '100%': {opacity: "1", transform: "translateY(0) scale(1)"},
+                },
+                toastOut: {
+                    '0%': {opacity: "1", transform: "translateY(0) scale(1)"},
+                    '100%': {opacity: "0", transform: "translateY(16px) scale(0.96)"},
+                },
                 slideUpAppear: {
                     '0%': {transform: "translateY(100%)"},
                     '100%': {transform: "translateY(0)"},
@@ -259,6 +267,8 @@ export default {
                 appearSlowRev: 'appearSlowRev 1s ease-in-out forwards',
                 appearFastRev: 'appearFastRev 0.5s ease-in-out forwards',
                 fadeUp: 'fadeUp 0.6s ease-out forwards',
+                toastIn: 'toastIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                toastOut: 'toastOut 0.3s ease-in forwards',
                 slideUpAppear: 'slideUpAppear 0.3s ease-in-out forwards',
                 slideDownDisappear: 'slideDownDisappear 0.3s ease-in-out forwards',
                 pulseBar: 'pulseBar 1.2s ease-in-out infinite',

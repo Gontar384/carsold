@@ -22,6 +22,14 @@
         padding: 0;
         box-sizing: border-box;
     }
+
+    :root {
+        --surface: 243 245 238;
+    }
+
+    body.dark {
+        --surface: 228 230 224;
+    }
 }
 
 body {

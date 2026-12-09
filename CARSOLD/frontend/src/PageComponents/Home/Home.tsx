@@ -57,7 +57,7 @@ const Home: React.FC = () => {
         <LayOut>
             <div className="flex flex-col items-center w-full gap-6 m:gap-10">
                 <section className="relative flex items-center w-full max-w-[1300px] min-h-[440px] m:min-h-[520px] overflow-hidden xl:rounded-2xl
-                bg-[url('/AsideBackground.png')] bg-cover bg-[position:center_80%] animate-appearFastRev">
+                bg-[url('/AsideBackground.png')] bg-cover bg-[position:center_80%] animate-fadeUp">
                     <div className="absolute inset-0 bg-black/65 md:bg-transparent md:bg-gradient-to-r md:from-black/85 md:via-black/55 md:to-transparent"></div>
                     <div className="relative flex flex-col max-w-[680px] px-5 m:px-12 py-12 text-white">
                         <p className="w-fit rounded-full bg-lime px-3 py-1 text-xs m:text-sm font-semibold text-black">

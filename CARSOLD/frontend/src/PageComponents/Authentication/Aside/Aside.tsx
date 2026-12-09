@@ -8,7 +8,7 @@ const Aside: React.FC = () => {
     const features = [t("aside1"), t("aside2"), t("aside3"), t("aside4"), t("aside5"), t("aside6")];
 
     return (
-        <aside className="relative flex flex-col w-full h-full max-w-[750px] lg:max-w-[900px] min-h-[420px] m:min-h-[520px] overflow-hidden sm:rounded-2xl
+        <aside className="relative flex flex-col w-full h-full max-w-[750px] lg:max-w-[900px] min-h-[480px] m:min-h-[620px] overflow-hidden sm:rounded-2xl
         bg-lowLime bg-[url('/AsideBackground.png')] bg-center bg-cover">
             <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-black/10"></div>
             <div className="relative flex flex-col p-5 m:p-8 text-white">

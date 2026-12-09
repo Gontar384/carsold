@@ -13,7 +13,7 @@ const TermsOfUse: React.FC = () => {
     return (
         <LayOut>
             <div className="flex flex-col items-center">
-                <div className={`flex flex-col w-full max-w-[1300px] p-5 m:p-7 bg-lowLime xl:rounded`}>
+                <div className={`flex flex-col w-full max-w-[1300px] p-5 m:p-7 bg-surface xl:rounded`}>
                     <h1 className="text-2xl m:text-3xl text-center font-bold">
                         {t("termsOfUse1")}
                     </h1>

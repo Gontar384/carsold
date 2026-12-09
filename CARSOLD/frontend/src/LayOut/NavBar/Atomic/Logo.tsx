@@ -18,9 +18,9 @@ const Logo: React.FC = () => {
     return (
         <Link className="flex flex-row justify-center text-[24px] m:text-[28px] lg:ml-4 mr-1 lg:mr-0" title={t("logo")}
               to={"/search?page=0&size=10"} onClick={handleClick} >
-            <p className="text-white">CAR</p>
-            <p className="text-black">$</p>
-            <p className="text-white">OLD</p>
+            <p className="text-black font-bold tracking-tight">CAR</p>
+            <p className="text-darkLime font-bold">$</p>
+            <p className="text-black font-bold tracking-tight">OLD</p>
         </Link>
     )
 }

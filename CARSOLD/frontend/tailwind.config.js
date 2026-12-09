@@ -4,9 +4,10 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                global: ['sans-serif', 'Arial'],
+                global: ['"Inter Variable"', 'system-ui', 'sans-serif'],
             },
             colors: {
+                "surface": "#f3f5ee",
                 "lime": "#caf04f",
                 "darkLime": "#82ad00",
                 "lowLime": "#bedb65",

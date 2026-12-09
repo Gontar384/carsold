@@ -26,7 +26,7 @@ const AuthWindow: React.FC = () => {
     if (isLoading) return <AuthWindowLoader choice={choice}/>
 
     return (
-        <div className="flex flex-col items-center w-full h-full bg-lime py-6 max-w-[460px] m:rounded">
+        <div className="flex flex-col items-center w-full h-full bg-surface py-6 max-w-[460px] m:rounded-2xl">
             <Headers/>
             {choice === "login" ? <LoginForm/> : <RegisterForm/>}
         </div>

@@ -98,6 +98,7 @@ public class UserManagementServiceUnitTest {
 
     @Test
     public void changePasswordRecovery_shouldChangePasswordAndSetAuthentication() {
+        SecurityContextHolder.clearContext();
         User mockUser = new User();
         String username = "testUser";
         mockUser.setUsername(username);
